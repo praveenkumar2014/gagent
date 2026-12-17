@@ -1,0 +1,23 @@
+# Coolify deployment definition.
+# Coolify injects SERVICE_FQDN_WEB_80 from the domain you set in the UI;
+# the container itself only ever listens on port 80 behind Traefik.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      SERVICE_FQDN_WEB_80: ${SERVICE_FQDN_WEB_80:-/}
+      TZ: UTC
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    labels:
+      - "coolify.managed=true"

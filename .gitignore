@@ -1,0 +1,9 @@
+node_modules/
+extracted/node_modules/
+dist/
+extracted/dist/
+.env
+.env.*
+*.log
+.DS_Store
+.openhands/
