@@ -6,3 +6,4 @@ extracted/dist/
 .env.*
 *.log
 .DS_Store
+.openhands/
