@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/cn';
@@ -17,7 +17,14 @@ interface DialogProps {
   beam?: boolean;
 }
 
-/** Animated modal shell: dim backdrop, brand top bar, close button, Esc to close. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Stack of open dialogs: only the top one reacts to Escape and owns the scroll lock. */
+const dialogStack: symbol[] = [];
+
+/** Animated modal shell: dim backdrop, brand top bar, close button, Esc to close.
+ *  Traps focus, restores it to the trigger on close, and locks background scroll. */
 export function Dialog({
   open,
   onClose,
@@ -27,13 +34,63 @@ export function Dialog({
   zIndexClass = 'z-[60]',
   beam = false,
 }: DialogProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const idRef = useRef(Symbol('dialog'));
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    const id = idRef.current;
+    const panel = panelRef.current;
+    const restoreTo = document.activeElement as HTMLElement | null;
+
+    dialogStack.push(id);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusables = () =>
+      Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(
+        (node) => node.offsetParent !== null || node === document.activeElement
+      );
+
+    (focusables()[0] ?? panel)?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (dialogStack[dialogStack.length - 1] !== id) return;
+
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !panel) return;
+
+      const nodes = focusables();
+      if (nodes.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const active = document.activeElement;
+
+      if (!event.shiftKey && (active === last || !panel.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && (active === first || active === panel)) {
+        event.preventDefault();
+        last.focus();
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+
+    document.addEventListener('keydown', onKeyDown, true);
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      const index = dialogStack.lastIndexOf(id);
+      if (index !== -1) dialogStack.splice(index, 1);
+      if (dialogStack.length === 0) document.body.style.overflow = previousOverflow;
+      restoreTo?.focus?.({ preventScroll: true });
+    };
   }, [open, onClose]);
 
   return (
@@ -55,12 +112,14 @@ export function Dialog({
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           />
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              'relative z-10 w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-surface shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]',
+              'relative z-10 w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-surface shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] outline-none',
               className
             )}
           >
