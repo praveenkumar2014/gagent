@@ -131,3 +131,70 @@ Created: `Dockerfile`, `nginx.conf`, `docker-compose.yaml`, `.dockerignore`,
 Updated: `README.md` (was a one-line placeholder).
 
 No file under `extracted/` was edited.
+
+## 2026-12-17 — Session 2: functional gap closure and push
+
+### A-13 Modal workflow gap — FIXED_VERIFIED
+
+Finding: `src/components/ui/dialog.tsx` (used by `AgentDossierModal` and
+`DownloadModal`) only handled Escape. Keyboard focus could leave the modal, the page
+scrolled behind it, and two stacked dialogs both reacted to one Escape press. This
+was the single real accessibility/workflow defect found in the frontend.
+
+Fix applied in `dialog.tsx`:
+
+- focus moves to the first focusable element on open, returns to the trigger on close;
+- Tab / Shift+Tab cycle inside the panel;
+- body scroll is locked while any dialog is open and released when the last closes;
+- a dialog stack means only the topmost dialog handles Escape.
+
+Evidence: `npx tsc --noEmit` clean; `npm run build` 599.26 kB `dist/index.html`;
+container rebuilt, `healthy`; `/healthz` 200; page renders in browser.
+
+### A-14 Reusable UI inventory — VERIFIED (no gaps)
+
+Every exported primitive is imported by at least one feature component, so the
+component library is genuinely reused rather than decorative:
+`Button` (10 files), `Badge` (4), `BlurFade` (4), `Input`/`Chip`/`MenuItem`/`Dialog`/
+`MagicCard`/`BorderBeam`/`DotPattern` (3), `Card`/`Marquee`/`NumberTicker`/
+`OrbitingCircles`/`Meteors`/`ShimmerButton`/`AnimatedShinyText` (2).
+
+### A-15 Workflows that work end to end (browser-verified)
+
+| Workflow | Status | Evidence |
+|---|---|---|
+| Hero → crew strip → roster scroll | PASS | rendered, anchor links scroll to `#roster` |
+| ⌘K / "Search agents" → directory | PASS | modal opens, "Showing 96 of 825" |
+| Search filtering | PASS | query `kubernetes devops` → "Showing 49 of 49" |
+| Department filter chips | PASS | 17 chips with live counts |
+| Sort selector | PASS | Best match / Seat / Rating / Tasks / A–Z |
+| Agent dossier modal | PASS | opens from card, closes via Esc / backdrop / X |
+| Download modal | PARTIAL | UI complete; **no file is downloaded** — the platform buttons set local state only (see T-05) |
+| Ask the Guide | PARTIAL | live search preview works; submitting routes to the directory — there is no routing engine behind it (see T-06) |
+| Mega menu / mobile nav | PASS | opens, closes on Escape, locks scroll |
+
+### A-16 Push to GitHub — COMPLETED_VERIFIED
+
+- `main` advanced `e724bb8 → ad36aec` (fast-forward, no force, no history rewrite).
+- `feat/coolify-deploy-and-build-verification` remains at `112da42`, already merged
+  upstream via PR #1.
+- Working tree clean; `.openhands/` ignored.
+
+### A-17 Coolify deployment — BLOCKED (unchanged)
+
+Still not executed. Nothing in this environment can reach or authenticate to a Coolify
+instance, and `guideitol.com` does not exist. Required: Coolify URL + API token, the
+confirmed domain, and the server IP. See `DEPLOYMENT_GUIDE.md` §6.
+
+### A-18 Outstanding tasks discovered in this session
+
+| ID | Priority | Task |
+|---|---|---|
+| T-05 | P1 | Download modal must serve a real artifact or be honest that builds are unpublished; currently a simulated success state |
+| T-06 | P2 | "Ask the Guide" has no backend; either wire it to a service or label it as a search shortcut |
+| T-07 | P2 | No automated tests and no CI workflow; `npm test` does not exist |
+| T-08 | P2 | No `ErrorBoundary`; a render error blanks the page |
+| T-09 | P2 | No Open Graph / Twitter meta, no `robots.txt`, no `sitemap.xml` |
+| T-10 | P3 | No global `:focus-visible` styling; relies on browser defaults |
+| T-11 | P3 | No CSP header; third-party Google Fonts origin must be allowed |
+| T-12 | P3 | Remaining brief documents (PRD, BRD, TASK_REGISTER, SECURITY_AUDIT, etc.) not yet written |
