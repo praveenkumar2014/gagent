@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+/* ==================================================================
+   GUIDESOFT brand theme — dark black · red · orange
+   Every component reads from these semantic tokens, so the whole
+   site can be re-themed from this one block.
+   ================================================================== */
+@theme {
+  /* Surfaces */
+  --color-background: #09090b;
+  --color-surface: #111113;
+  --color-surface-2: #18181b;
+  --color-surface-3: #202024;
+
+  /* Text */
+  --color-foreground: #f5f5f4;
+  --color-muted: #a1a1aa;
+  --color-subtle: #71717a;
+
+  /* Lines */
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-border-strong: rgb(255 255 255 / 0.18);
+
+  /* Brand (from the official GUIDESOFT red & orange logo variants) */
+  --color-brand-red: #ff3131;
+  --color-brand-ember: #ff5526;
+  --color-brand-orange: #ff7a21;
+
+  /* Light "cabin window" glass behind ink portraits */
+  --color-glass: #f3eee6;
+  --color-ink: #141414;
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+/* Magic UI animations — `inline` so var(--duration) / var(--speed) resolve on each element */
+@theme inline {
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-orbit: orbit calc(var(--duration) * 1s) linear infinite;
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-meteor: meteor 5s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes orbit {
+    0% {
+      transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px))
+        rotate(calc(var(--angle) * -1deg));
+    }
+    100% {
+      transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px))
+        rotate(calc((var(--angle) * -1deg) - 360deg));
+    }
+  }
+  @keyframes shimmer-slide {
+    to {
+      transform: translate(calc(100cqw - 100%), 0);
+    }
+  }
+  @keyframes spin-around {
+    0% {
+      transform: translateZ(0) rotate(0);
+    }
+    15%,
+    35% {
+      transform: translateZ(0) rotate(90deg);
+    }
+    65%,
+    85% {
+      transform: translateZ(0) rotate(270deg);
+    }
+    100% {
+      transform: translateZ(0) rotate(360deg);
+    }
+  }
+  @keyframes shiny-text {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+    30%,
+    60% {
+      background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+  @keyframes meteor {
+    0% {
+      transform: rotate(var(--angle)) translateX(0);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(var(--angle)) translateX(-500px);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: rgb(255 49 49 / 0.35);
+    color: #fff;
+  }
+}
+
+/* Brand gradient helpers */
+@utility text-brand-gradient {
+  background-image: linear-gradient(90deg, var(--color-brand-red), var(--color-brand-orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(90deg, var(--color-brand-red), var(--color-brand-orange));
+}
+
+/* Subtle dot texture for dark sections */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Hide scrollbars while keeping scroll + snap */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Multiply ink illustrations onto the light window glass */
+.ink-multiply {
+  mix-blend-mode: multiply;
+}
+
+#roster,
+#guide {
+  scroll-margin-top: 92px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-marquee-vertical,
+  .animate-orbit,
+  .animate-meteor,
+  .animate-shimmer-slide,
+  .animate-spin-around,
+  .animate-shiny-text {
+    animation: none !important;
+  }
+}

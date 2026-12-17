@@ -1,0 +1,8 @@
+.git
+.gitignore
+node_modules
+extracted/node_modules
+extracted/dist
+*.zip
+.openhands
+README.md
