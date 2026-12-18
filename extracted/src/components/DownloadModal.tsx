@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Cpu, Download, Terminal } from 'lucide-react';
 import { ROSTER_TOTAL } from '../data/roster';
+import { DOWNLOAD_TARGETS, isPublished, type DownloadTarget } from '@/config/downloads';
 import { Button, Dialog } from '@/components/ui';
 import { AppleIcon } from './AppleIcon';
+
+const ICONS = { 'mac-arm': AppleIcon, 'mac-intel': Cpu, cli: Terminal } as const;
+const ANY_PUBLISHED = DOWNLOAD_TARGETS.some(isPublished);
 
 interface DownloadModalProps {
   isOpen: boolean;
@@ -11,7 +15,7 @@ interface DownloadModalProps {
 }
 
 export function DownloadModal({ isOpen, onClose }: DownloadModalProps) {
-  const [target, setTarget] = useState<string | null>(null);
+  const [target, setTarget] = useState<DownloadTarget | null>(null);
 
   useEffect(() => {
     if (!isOpen) setTarget(null);
@@ -39,59 +43,65 @@ export function DownloadModal({ isOpen, onClose }: DownloadModalProps) {
             <CheckCircle2 className="mx-auto mb-2.5 h-9 w-9 text-brand-orange" />
             <h3 className="mb-1 text-base font-bold text-foreground">Installer prepared</h3>
             <p className="mb-4 text-xs leading-relaxed text-muted">
-              Your <strong className="text-foreground">{target}</strong> package from guideitsol.com is ready.
+              Your <strong className="text-foreground">{target.title}</strong> package is ready to download.
             </p>
-            <Button size="sm" onClick={onClose}>
-              Return to crew
-            </Button>
+            <a
+              href={target.url}
+              download
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+            >
+              <Download className="h-4 w-4" /> Start download
+            </a>
+            <div className="mt-3">
+              <Button size="sm" variant="ghost" onClick={onClose}>
+                Return to crew
+              </Button>
+            </div>
           </motion.div>
         ) : (
           <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => setTarget('macOS (Apple Silicon M1–M4)')}
-              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-brand-gradient px-4 py-3.5 text-white shadow-[0_12px_30px_-12px_rgba(255,64,40,0.8)] transition hover:brightness-110"
-            >
-              <div className="flex items-center gap-3 text-left">
-                <AppleIcon className="h-5 w-5" />
-                <div>
-                  <p className="text-sm font-semibold leading-tight">macOS — Apple Silicon</p>
-                  <p className="mt-0.5 text-[11px] text-white/80">M1, M2, M3 & M4 Macs · macOS 13+</p>
-                </div>
-              </div>
-              <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-            </button>
+            {DOWNLOAD_TARGETS.map((item, index) => {
+              const Icon = ICONS[item.id as keyof typeof ICONS] ?? Download;
+              const published = isPublished(item);
+              const primary = index === 0;
 
-            <button
-              type="button"
-              onClick={() => setTarget('macOS (Intel x86_64)')}
-              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-white/[0.03] px-4 py-3 text-foreground transition-colors hover:border-border-strong hover:bg-white/[0.05]"
-            >
-              <div className="flex items-center gap-3 text-left">
-                <Cpu className="h-5 w-5 text-brand-orange" />
-                <div>
-                  <p className="text-sm font-semibold leading-tight">macOS — Intel Universal</p>
-                  <p className="mt-0.5 text-[11px] text-muted">x86_64 Macs · Signed & notarized</p>
-                </div>
-              </div>
-              <Download className="h-4 w-4 text-muted transition-transform group-hover:translate-y-0.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTarget('GUIDESOFT CLI bundle')}
-              className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed border-white/15 px-4 py-3 text-foreground transition-colors hover:border-white/30"
-            >
-              <div className="flex items-center gap-3 text-left">
-                <Terminal className="h-4 w-4 text-brand-red" />
-                <div>
-                  <p className="font-mono text-xs font-bold leading-tight">brew install guidesoft/tap/crew</p>
-                  <p className="mt-0.5 text-[11px] text-muted">CLI & team workspace runner</p>
-                </div>
-              </div>
-              <Download className="h-4 w-4 text-subtle" />
-            </button>
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={!published}
+                  aria-describedby={published ? undefined : 'download-unpublished'}
+                  onClick={() => setTarget(item)}
+                  className={
+                    primary
+                      ? 'group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-brand-gradient px-4 py-3.5 text-white shadow-[0_12px_30px_-12px_rgba(255,64,40,0.8)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:brightness-100'
+                      : 'group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-white/[0.03] px-4 py-3 text-foreground transition-colors hover:border-border-strong hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-white/[0.03]'
+                  }
+                >
+                  <div className="flex items-center gap-3 text-left">
+                    <Icon className={primary ? 'h-5 w-5' : 'h-4 w-4 text-brand-orange'} />
+                    <div>
+                      <p className={primary ? 'text-sm font-semibold leading-tight' : 'text-sm font-semibold leading-tight'}>
+                        {item.title}
+                      </p>
+                      <p className={primary ? 'mt-0.5 text-[11px] text-white/80' : 'mt-0.5 text-[11px] text-muted'}>
+                        {item.detail}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-subtle">
+                    {published ? 'Download' : 'Soon'}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+        )}
+
+        {!ANY_PUBLISHED && (
+          <p id="download-unpublished" className="mt-4 text-center text-[11px] leading-relaxed text-subtle">
+            Builds are not published yet, so the installers are disabled. Nothing is downloaded.
+          </p>
         )}
 
         <p className="mt-5 text-center text-[11px] text-subtle">

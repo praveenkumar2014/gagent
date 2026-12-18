@@ -69,6 +69,9 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-background text-foreground">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <Header
           onNavigate={handleNavigate}
           onSelectAgent={setSelectedAgent}
@@ -88,7 +91,7 @@ export function App() {
             </div>
           </div>
 
-          <main className="relative z-10 flex w-full flex-1 flex-col justify-between">
+          <main id="main" className="relative z-10 flex w-full flex-1 flex-col justify-between">
             <section aria-label="Hero introduction" className="relative z-20 pb-10 pt-6 sm:pt-10 md:pb-16 md:pt-12">
               <Container>
                 <BlurFade inView={false}>

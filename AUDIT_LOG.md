@@ -198,3 +198,66 @@ confirmed domain, and the server IP. See `DEPLOYMENT_GUIDE.md` §6.
 | T-10 | P3 | No global `:focus-visible` styling; relies on browser defaults |
 | T-11 | P3 | No CSP header; third-party Google Fonts origin must be allowed |
 | T-12 | P3 | Remaining brief documents (PRD, BRD, TASK_REGISTER, SECURITY_AUDIT, etc.) not yet written |
+
+## 2026-12-17 — Session 3: gap closure, tests, docs
+
+### A-19 Test suite added — COMPLETED_VERIFIED
+
+- Toolchain installed: vitest ^3.2.7, jsdom ^26.1.0, @testing-library/react ^16.3.3,
+  @testing-library/jest-dom ^6.9.1, @testing-library/user-event ^14.6.15.
+- Files: `vitest.config.ts`, `src/test/setup.ts`, `src/data/roster.test.ts` (17 tests),
+  `src/components/ui/dialog.test.tsx` (6 tests).
+- Scripts added: `test`, `test:watch`, `typecheck`.
+- Evidence: `npm test` -> 2 files, 23 tests, all pass.
+
+Two assertions were corrected against real behaviour rather than changing the code:
+`tokenize` strips a trailing plural `s` (`kubernetes` -> `kubernete`), and the DevOps
+department id is `cloud`, not `devops`.
+
+### A-20 Download modal honesty — COMPLETED_NEEDS_REVIEW
+
+The modal previously showed "Installer prepared" without downloading anything. It is now
+driven by `src/config/downloads.ts`; with empty URLs the buttons render disabled with a
+"Soon" label and an explicit note that nothing is downloaded. `isPublished()` gates the
+success panel, which now offers a real `download` link when a URL exists.
+
+### A-21 nginx header inheritance bug — FIXED_VERIFIED
+
+Adding the CSP exposed a latent bug: every `location` block that declared its own
+`add_header` (Cache-Control on `/`, `/assets/`, images, and Content-Type on `/healthz`)
+silently dropped all server-level security headers. Measured: `/` returned 200 with no
+CSP at all. Fixed by keeping `add_header` only at server level and using `expires`
+(`-1`, `1y`, `30d`) and `default_type` inside locations. Verified: `/` now returns
+`Content-Security-Policy`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
+`Cache-Control: no-cache`.
+
+### A-22 Verified state after changes
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `npm test` | 23 passed |
+| `npm run build` | `dist/index.html` 601.62 kB, gzip 185.65 kB |
+| `docker build` | success |
+| container | `healthy`, `0.0.0.0:12000->80` |
+| `/` | 200 with CSP |
+| `/healthz` | 200 |
+| `/robots.txt`, `/sitemap.xml` | 200 |
+| browser render under CSP | PASS, skip link present |
+
+### A-23 Documentation set — 33 files
+
+Created at repository root: ARCHITECTURE, TECHNICAL_SPECIFICATION, TASK_REGISTER,
+PENDING_TASKS, BLOCKERS_AND_DEPENDENCIES, RISK_REGISTER, SECURITY_AUDIT,
+QA_TEST_STRATEGY, TEST_COVERAGE_REGISTER, API_DOCUMENTATION, DATABASE_AND_STORAGE,
+ENVIRONMENT_CONFIGURATION, SDK_INVENTORY, DEPENDENCY_AUDIT, AI_AGENT_REGISTRY,
+LLM_MODELS_REGISTER, AI_INTEGRATION_ARCHITECTURE, CI_CD_AUDIT, PRODUCTION_READINESS,
+COMPONENT_REGISTRY, SHELL_AND_CLI_INVENTORY, COMMANDS_REGISTRY, SKILLS_REGISTRY,
+IMPLEMENTATION_PLAN, PRE_PRODUCTION_CHECKLIST, ROADMAP, MILESTONES, CHANGELOG, PRD, BRD.
+
+### A-24 Still open
+
+T-05 (download artifacts), T-06 (Guide backend), T-09 (OG/Twitter tags), T-13 (CI, needs
+approval), T-14 (Coolify deploy), plus T-15..T-17. Environment note: the Docker daemon in
+this sandbox does not survive long-running commands; the container must be restarted with
+`sudo dockerd` and `docker run` after a session gap.

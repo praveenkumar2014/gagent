@@ -78,3 +78,46 @@ endpoint used by the container healthcheck.
 See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for the Coolify setup, the exact
 DNS records, and the currently blocking inputs. See [AUDIT_LOG.md](AUDIT_LOG.md)
 for the verified build/run evidence and open audit items.
+
+## Tests
+
+```bash
+cd extracted
+npm test            # Vitest, 23 tests
+npm run typecheck   # tsc --noEmit
+```
+
+## Documentation index
+
+| Document | What it answers |
+|---|---|
+| `ARCHITECTURE.md` | how the app is put together |
+| `TECHNICAL_SPECIFICATION.md` | stack, versions, requirement status |
+| `TASK_REGISTER.md` | every task with ID, priority, status, evidence |
+| `PENDING_TASKS.md` | what is left, in priority order |
+| `BLOCKERS_AND_DEPENDENCIES.md` | what is stuck and on whom |
+| `RISK_REGISTER.md` | risks and mitigations |
+| `SECURITY_AUDIT.md` | headers, secrets, findings |
+| `QA_TEST_STRATEGY.md` | how the app is tested |
+| `TEST_COVERAGE_REGISTER.md` | what the 23 tests cover |
+| `API_DOCUMENTATION.md` | why there is no API |
+| `DATABASE_AND_STORAGE.md` | why there is no database |
+| `ENVIRONMENT_CONFIGURATION.md` | why there are no env vars |
+| `SDK_INVENTORY.md` | installed SDKs and build tools |
+| `DEPENDENCY_AUDIT.md` | dependency list and gaps |
+| `AI_AGENT_REGISTRY.md` | what "agents" actually are here |
+| `LLM_MODELS_REGISTER.md` | no model is configured |
+| `AI_INTEGRATION_ARCHITECTURE.md` | what the Guide really does |
+| `CI_CD_AUDIT.md` | missing pipeline, proposed workflow |
+| `COMPONENT_REGISTRY.md` | every component and where it is used |
+| `SHELL_AND_CLI_INVENTORY.md` | commands and environment quirks |
+| `COMMANDS_REGISTRY.md` | verified commands, unimplemented ones |
+| `SKILLS_REGISTRY.md` | no repo skills exist |
+| `IMPLEMENTATION_PLAN.md` | phased plan with gates |
+| `PRE_PRODUCTION_CHECKLIST.md` | launch gate |
+| `PRODUCTION_READINESS.md` | subsystem verdicts |
+| `ROADMAP.md`, `MILESTONES.md` | sequencing |
+| `PRD.md`, `BRD.md` | product and business requirements |
+| `CHANGELOG.md` | what changed |
+| `AUDIT_LOG.md` | evidence for every audit finding |
+| `DEPLOYMENT_GUIDE.md` | Coolify, DNS, TLS steps |
