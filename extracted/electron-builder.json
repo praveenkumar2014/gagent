@@ -1,0 +1,24 @@
+{
+  "appId": "com.guidesoft.agentcrew",
+  "productName": "GUIDESOFT Agent Crew",
+  "directories": {
+    "output": "release",
+    "buildResources": "electron"
+  },
+  "files": ["dist/**/*", "electron/**/*"],
+  "asar": true,
+  "win": {
+    "target": ["nsis"],
+    "icon": "electron/icon.png"
+  },
+  "mac": {
+    "target": ["dmg"],
+    "category": "public.app-category.business",
+    "icon": "electron/icon.png"
+  },
+  "linux": {
+    "target": ["AppImage"],
+    "category": "Office",
+    "icon": "electron/icon.png"
+  }
+}

@@ -14,6 +14,7 @@ import {
   Star,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { AnimatedGradientText, BentoCard, BentoGrid } from '@/components/magic';
 import type { AgentProfile } from '../data/agents';
 import {
   AVG_RATING,
@@ -133,7 +134,7 @@ function AskTheGuide({ className = '', onSelectAgent, onOpenDirectory }: AgentRo
             <h3 className="mt-1.5 text-[1.7rem] font-semibold leading-[1.1] tracking-[-0.025em] text-foreground sm:text-3xl">
               Not sure who to hire?
               <br />
-              <span className="text-brand-gradient">Ask the Guide.</span>
+              <AnimatedGradientText>Ask the Guide.</AnimatedGradientText>
             </h3>
             <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted">
               Describe the job in plain words. The Guide routes it to the right specialists among {ROSTER_TOTAL}{' '}
@@ -230,19 +231,13 @@ function AskTheGuide({ className = '', onSelectAgent, onOpenDirectory }: AgentRo
         </div>
 
         <div className="mt-auto pt-6">
-          <ol className="grid grid-cols-1 gap-3 border-t border-dashed border-white/10 pt-5 sm:grid-cols-3 sm:gap-4">
-            {GUIDE_STEPS.map((step, i) => (
-              <li key={step.title} className="flex items-start gap-2.5">
-                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-brand-gradient text-[11px] font-bold tabular-nums text-white">
-                  {i + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[12.5px] font-bold text-foreground">{step.title}</span>
-                  <span className="block text-[11.5px] leading-snug text-muted">{step.desc}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <div className="border-t border-dashed border-white/10 pt-5">
+            <BentoGrid>
+              {GUIDE_STEPS.map((step, i) => (
+                <BentoCard key={step.title} index={i} title={step.title} description={step.desc} />
+              ))}
+            </BentoGrid>
+          </div>
         </div>
       </Card>
     </BlurFade>

@@ -22,6 +22,22 @@ Manifest `extracted/package.json`, lockfile `extracted/package-lock.json` commit
 `@testing-library/react` ^16.3.3, `@testing-library/jest-dom` ^6.9.1,
 `@testing-library/user-event` ^14.6.15.
 
+## Added for the cross-platform upgrade
+
+| Package | Version | Purpose |
+|---|---|---|
+| @radix-ui/react-dialog | ^1 | modal primitive behind `ui/dialog` and `ui/sheet` |
+| @radix-ui/react-tabs | ^1 | dossier tabs |
+| @radix-ui/react-tooltip | ^1 | header search hint |
+| @radix-ui/react-slot | ^1 | `asChild` composition |
+| @radix-ui/react-dropdown-menu | ^1 | available for menus |
+| electron | ^45.8.2 | desktop shell |
+| electron-builder | ^26.18.0 | desktop packaging |
+| @capacitor/core, /cli, /android, /ios | ^9.2.0 | mobile shells |
+| concurrently, wait-on | ^9 / ^9 | `desktop:dev` orchestration |
+
+Installed with `--ignore-scripts` so the Electron binary was not downloaded here.
+
 ## Observations
 
 | Observation | Detail |

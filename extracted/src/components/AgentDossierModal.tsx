@@ -3,6 +3,7 @@ import { ArrowRight, Check, Copy, Sparkles, Star } from 'lucide-react';
 import type { AgentProfile } from '../data/agents';
 import { formatTasks } from '../data/roster';
 import { Badge, Button, Dialog } from '@/components/ui';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AgentWindow } from './AgentWindow';
 
 interface AgentDossierModalProps {
@@ -68,44 +69,53 @@ export function AgentDossierModal({ agent, onClose, onDeployClick }: AgentDossie
             </div>
           </div>
 
-          <div className="mt-6 border-t border-border pt-5">
-            <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-subtle">Core specialties</h3>
-            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {agent.capabilities.map((cap) => (
-                <li key={cap} className="flex items-start gap-2.5 text-sm text-foreground">
-                  <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-brand-gradient">
-                    <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
-                  </span>
-                  <span className="leading-snug">{cap}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Tabs defaultValue="specialties" className="mt-6 border-t border-border pt-5">
+            <TabsList className="mb-1">
+              <TabsTrigger value="specialties">Specialties</TabsTrigger>
+              <TabsTrigger value="assignment">Assignment</TabsTrigger>
+            </TabsList>
 
-          <div className="mt-6 rounded-xl border border-border bg-white/[0.03] p-4">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-subtle">
-                <Sparkles className="h-3.5 w-3.5 text-brand-orange" />
-                Sample assignment
-              </span>
-              <button
-                type="button"
-                onClick={copyPrompt}
-                className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-foreground transition-colors hover:text-brand-orange"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-brand-orange" /> Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" /> Copy
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="text-sm font-medium leading-relaxed text-foreground">“{agent.samplePrompt}”</p>
-          </div>
+            <TabsContent value="specialties">
+              <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-subtle">Core specialties</h3>
+              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {agent.capabilities.map((cap) => (
+                  <li key={cap} className="flex items-start gap-2.5 text-sm text-foreground">
+                    <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-brand-gradient">
+                      <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
+                    </span>
+                    <span className="leading-snug">{cap}</span>
+                  </li>
+                ))}
+              </ul>
+            </TabsContent>
+
+            <TabsContent value="assignment">
+              <div className="rounded-xl border border-border bg-white/[0.03] p-4">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-subtle">
+                    <Sparkles className="h-3.5 w-3.5 text-brand-orange" />
+                    Sample assignment
+                  </span>
+                  <button
+                    type="button"
+                    onClick={copyPrompt}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-foreground transition-colors hover:text-brand-orange"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-brand-orange" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" /> Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="text-sm font-medium leading-relaxed text-foreground">“{agent.samplePrompt}”</p>
+              </div>
+            </TabsContent>
+          </Tabs>
 
           <div className="mt-6 flex flex-col items-center justify-between gap-3 sm:flex-row">
             <span className="text-xs text-subtle">Included in the GUIDESOFT desktop crew · guideitsol.com</span>

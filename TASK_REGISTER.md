@@ -22,3 +22,9 @@ NEEDS_VERIFICATION, NOT_STARTED, DEFERRED, NOT_APPLICABLE. Priorities P0 (blocki
 | T-15 | Analytics / error reporting | ops | P3 | DEFERRED | vendor decision | events visible | none |
 | T-16 | Prerender / SSR | frontend | P3 | DEFERRED | - | crawlers see content | CSR only |
 | T-17 | Per-agent deep links | frontend | P3 | NOT_STARTED | router | URL opens a dossier | no router |
+| T-18 | shadcn/ui on Radix | frontend | P1 | COMPLETED_VERIFIED | - | Dialog/Tabs/Tooltip/Sheet built and used | 5 Radix packages, 23 tests pass |
+| T-19 | Magic UI component set | frontend | P2 | COMPLETED_VERIFIED | T-18 | BentoGrid, AnimatedGradientText wired | used in guide card and dossier |
+| T-20 | PWA manifest + safe areas | frontend | P2 | COMPLETED_NEEDS_REVIEW | T-02 | manifest served, insets applied | `/manifest.webmanifest` 200 |
+| T-21 | Electron desktop target | desktop | P2 | NEEDS_VERIFICATION | T-02 | packaged app launches | configs only, never launched |
+| T-22 | Capacitor mobile target | mobile | P2 | NEEDS_VERIFICATION | T-02 | app runs on device/emulator | config only, platforms not added |
+| T-23 | Auto-installer script | tooling | P2 | COMPLETED_NEEDS_REVIEW | - | `node scripts/setup.mjs` installs | script present, install path exercised manually |

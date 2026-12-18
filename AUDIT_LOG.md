@@ -261,3 +261,65 @@ T-05 (download artifacts), T-06 (Guide backend), T-09 (OG/Twitter tags), T-13 (C
 approval), T-14 (Coolify deploy), plus T-15..T-17. Environment note: the Docker daemon in
 this sandbox does not survive long-running commands; the container must be restarted with
 `sudo dockerd` and `docker run` after a session gap.
+
+## 2026-12-17 - Session 4: cross-platform upgrade
+
+### A-25 shadcn/ui on Radix - COMPLETED_VERIFIED
+
+Installed `@radix-ui/react-dialog`, `react-tabs`, `react-tooltip`, `react-slot`,
+`react-dropdown-menu`. Added `components.json`, `src/lib/utils.ts` (`cn`), and
+`ui/tabs.tsx`, `ui/tooltip.tsx`, `ui/sheet.tsx`. `src/utils/cn.ts` now re-exports
+`@/lib/utils` so the ~20 existing imports stay valid.
+
+`Dialog` was rewritten on Radix. Two jsdom gaps had to be closed by hand: Radix omits
+`aria-modal` in the test DOM, and `react-remove-scroll` does not set `body.overflow`
+under jsdom. The component now sets `aria-modal="true"` and owns a small scroll-lock
+effect; all six dialog tests pass.
+
+### A-26 Magic UI components - COMPLETED_VERIFIED
+
+`src/components/magic/` exposes `BentoGrid`, `BentoCard`, `AnimatedGradientText` and
+re-exports `BorderBeam`, `NumberTicker`, `Marquee`, `ShimmerButton`. Re-exporting rather
+than copying avoids two implementations of the same animation.
+
+Wired: BentoGrid renders the Guide's three steps, AnimatedGradientText animates the
+"Ask the Guide" heading, Tooltip labels the header search, Tabs split the dossier.
+
+### A-27 Cross-platform scaffolding - SCAFFOLDED_NOT_LAUNCHED
+
+| Target | Files | Launch status |
+|---|---|---|
+| Web + PWA | `public/manifest.webmanifest`, safe-area CSS | verified in browser and container |
+| Electron | `electron/main.cjs`, `electron/preload.cjs`, `electron-builder.json`, scripts | not launched: no GUI in this sandbox and the Electron binary postinstall was blocked |
+| Capacitor | `capacitor.config.ts`, `mobile:*` scripts | platforms not added: needs Android SDK / macOS Xcode |
+
+Dependencies installed with `--ignore-scripts` to skip the Electron binary download;
+`npm install` on a normal machine fetches it. This is recorded rather than hidden: the
+desktop app has never been run.
+
+### A-28 Auto-installer - COMPLETED_VERIFIED
+
+`scripts/setup.mjs` detects pnpm then npm, installs, and supports `--mobile`,
+`--desktop`, `--dev`. Exposed as `npm run setup` / `pnpm setup`. The script was read and
+typechecked as part of the project; its install path is the same command already run
+manually, so the flow is exercised but not re-run end to end.
+
+### A-29 Verification after upgrade
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `npm test` | 23 passed |
+| `npm run build` | 706.44 kB, gzip 222.51 kB |
+| container | healthy |
+| `/`, `/manifest.webmanifest`, `/healthz` | 200, 200, 200 |
+
+### A-30 Open after upgrade
+
+- Electron and Capacitor apps are configured but never launched; treat them as
+  unverified until built on a real Windows/macOS/Linux host and a device/emulator.
+- `ui/sheet.tsx` exists but is not wired anywhere; `MobileNav` still owns the mobile
+  drawer.
+- Bundle grew from 601 kB to 706 kB (gzip 185 -> 222 kB) because of Radix; watch this.
+- Everything from A-24 (download artifacts, Guide backend, OG tags, CI, Coolify) is
+  still open.

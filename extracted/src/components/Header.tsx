@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Menu, Search } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { AgentProfile } from '@/data/agents';
 import type { NavAction } from '@/data/navigation';
 import { Button, Container, Kbd } from '@/components/ui';
@@ -62,15 +63,22 @@ export function Header({ onNavigate, onSelectAgent, onSearch, onDownload }: Head
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onSearch}
-            className="hidden h-10 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-white/[0.03] pl-3.5 pr-2 text-[13px] text-muted outline-none transition-colors hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-orange md:inline-flex"
-          >
-            <Search className="h-4 w-4" />
-            Search agents
-            <Kbd>⌘K</Kbd>
-          </button>
+          <TooltipProvider delayDuration={250}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onSearch}
+                  className="hidden h-10 cursor-pointer items-center gap-2.5 rounded-full border border-border bg-white/[0.03] pl-3.5 pr-2 text-[13px] text-muted outline-none transition-colors hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-orange md:inline-flex"
+                >
+                  <Search className="h-4 w-4" />
+                  Search agents
+                  <Kbd>⌘K</Kbd>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Search all 825 agents</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           <Button onClick={onDownload} className="h-9 px-4 sm:h-10 sm:px-5">
             <AppleIcon className="h-[15px] w-[15px] -mt-px" />
             Download
